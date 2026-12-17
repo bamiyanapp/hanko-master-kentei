@@ -1,11 +1,22 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended"],
-  "git-submodules": {
-    "enabled": true
-  },
-  "rebaseWhen": "behind-base-branch",
+  "description": "dev-standardsの共有プリセット（default.json。minimumReleaseAge・lockFileMaintenance・rebaseWhen・stylelintのグループ化・git-submodules・pinDigests）を継承する（issue #441）。プリセットはdev-standardsの既定ブランチの最新を読むため、dev-standards側の変更は即時に反映される。ここにはhanko-master-kentei固有の設定（typescriptの保留・self_refの検知と束ね）だけを書く。self_refはuses:行と同じタグを指す必要があるが、Renovateのgithub-actionsマネージャーはプレーンな文字列入力であるself_ref:を検知しないため、正規表現で検知対象へ加え、submodule・uses:・self_refを1つのPRへ束ねる（Camp-Stock#607と同型の分割を防ぐ）",
+  "extends": ["github>bamiyanapp/dev-standards"],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^\\.github/workflows/.*\\.yml$/"],
+      "matchStrings": ["self_ref:\\s*(?<currentValue>v[\\d.]+)"],
+      "depNameTemplate": "bamiyanapp/dev-standards",
+      "datasourceTemplate": "github-tags"
+    }
+  ],
   "packageRules": [
+    {
+      "matchManagers": ["git-submodules", "github-actions", "custom.regex"],
+      "matchDepNames": ["dev-standards", "bamiyanapp/dev-standards"],
+      "groupName": "dev-standards"
+    },
     {
       "matchPackageNames": ["typescript"],
       "matchUpdateTypes": ["major"],
