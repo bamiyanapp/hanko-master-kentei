@@ -103,4 +103,31 @@ describe('ScenarioResultScreen', () => {
       screen.getByText('残念ながら基準を満たしていません。再提出をお願いします。'),
     ).toBeInTheDocument();
   });
+
+  it('音声実況を有効にすると判定コメントを読み上げ、設定を保存する（issue #207）', async () => {
+    const speakMock = vi.fn();
+    Object.defineProperty(window, 'speechSynthesis', {
+      configurable: true,
+      value: { speak: speakMock, cancel: vi.fn() },
+    });
+    vi.stubGlobal('SpeechSynthesisUtterance', class {
+      lang = '';
+      constructor(public text: string) {}
+    });
+    window.localStorage.clear();
+    const user = userEvent.setup();
+    renderScreen();
+
+    const toggle = screen.getByRole('button', { name: /音声実況オフ/ });
+    await user.click(toggle);
+
+    expect(speakMock).toHaveBeenCalledTimes(1);
+    expect(speakMock.mock.calls[0][0].text).toBe('おおむね問題ありません。');
+    expect(window.localStorage.getItem('hanko_speech_enabled')).toBe('true');
+    expect(screen.getByRole('button', { name: /音声実況オン/ })).toBeInTheDocument();
+
+    vi.unstubAllGlobals();
+    // @ts-expect-error テスト用に差し込んだモックを取り除く
+    delete window.speechSynthesis;
+  });
 });

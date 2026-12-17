@@ -1,5 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import "bootstrap/dist/css/bootstrap.min.css";
+// 共通フォント「M PLUS Rounded 1c」はGoogle Fonts CDNから直読みせず、
+// @fontsourceで同梱する（issue #490）。font-family名は共通テーマ
+// （bootstrap-theme.css）の指定と一致する。
+import "@fontsource/m-plus-rounded-1c/400.css";
+import "@fontsource/m-plus-rounded-1c/700.css";
 import "./globals.css";
 import ServiceWorkerRegistration from "../components/ServiceWorkerRegistration";
 import UpdateNotifier from "../components/UpdateNotifier";
@@ -23,6 +28,11 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: "#D93A21",
+  // セーフエリア（ノッチ等）へコンテンツが潜り込まないよう、viewport-fitを
+  // 有効にし、globals.cssのenv(safe-area-inset-*)で余白を確保する（issue #490）。
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({
@@ -32,15 +42,6 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ja">
-      <head>
-        {/* 共通フォント「M PLUS Rounded 1c」（dev-standards docs/frontend-ui-conventions.md、issue #240） */}
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700&display=swap"
-          rel="stylesheet"
-        />
-      </head>
       <body className="antialiased">
         <ServiceWorkerRegistration />
         <UpdateNotifier />

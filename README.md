@@ -153,6 +153,13 @@ Backend
 
 詳細は [docs/architecture.md](docs/architecture.md) を参照する。
 
+関連ドキュメント:
+
+* [要件定義](docs/requirements.md)
+* [データベース設計](docs/db_design.md)
+* [CI/CDパイプライン仕様](docs/cicd-pipeline-specification.md)
+* [セキュリティポリシー](SECURITY.md)
+
 ---
 
 # MVP機能（実装済み）
@@ -184,7 +191,8 @@ Phase 2/3としてissue化済みである（#203〜#209）。
 
 ## 音声実況・謎マナー自動生成
 
-音声実況と、AIによる謎マナーの生成を実装する。
+音声実況は、ブラウザ標準の音声合成で判定コメントを読み上げる形で実装済みである（結果画面でオン・オフを切り替えられる）。
+AIによる謎マナーの生成は未実装である。
 
 ---
 

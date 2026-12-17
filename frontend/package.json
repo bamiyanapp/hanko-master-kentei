@@ -6,10 +6,12 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint .",
-    "test": "vitest run --coverage"
+    "lint": "eslint . --max-warnings 0",
+    "test": "vitest run --coverage",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@fontsource/m-plus-rounded-1c": "^5.3.1",
     "bootstrap": "5.3.9",
     "next": "16.5.1",
     "react": "19.3.1",
