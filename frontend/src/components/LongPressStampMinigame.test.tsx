@@ -148,6 +148,17 @@ describe('LongPressStampMinigame', () => {
 
     expect(vi.getTimerCount()).toBe(0);
   });
+  it('キーボードのSpace押し続けでも長押しでき、離すと確定する（#490）', async () => {
+    const { user, onComplete, button } = setup();
+    button.focus();
+
+    await user.keyboard('[Space>]');
+    advance(1000);
+    await user.keyboard('[/Space]');
+
+    expect(onComplete).toHaveBeenCalledTimes(1);
+    expect(onComplete).toHaveBeenCalledWith({ actual: 1, score: 'excellent' });
+  });
 });
 
 describe('describePressureFeedback', () => {
@@ -163,4 +174,5 @@ describe('describePressureFeedback', () => {
   it('failで目標超過は「押しが強すぎます」', () => {
     expect(describePressureFeedback('fail', 3, rule)).toBe('押しが強すぎます');
   });
+
 });

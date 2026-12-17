@@ -19,7 +19,7 @@ function setup() {
   const onComplete = vi.fn();
   const user = userEvent.setup();
   render(<TiltStampMinigame rule={rule} onComplete={onComplete} />);
-  const stamp = screen.getByRole('button', { name: '鈴木' });
+  const stamp = screen.getByRole('slider', { name: /印影の傾き/ });
   return {
     user,
     onComplete,
@@ -148,5 +148,33 @@ describe('TiltStampMinigame', () => {
 
     expect(tiltDeg(stamp)).toBe(15);
     expect(onComplete).toHaveBeenCalledTimes(1);
+  });
+
+  it('キーボードの左右キーで傾けられ、Shift併用で5度ずつ動く（#490）', async () => {
+    const { user, stamp } = setup();
+    stamp.focus();
+
+    await user.keyboard('{ArrowRight}{ArrowRight}{ArrowRight}');
+    expect(tiltDeg(stamp)).toBe(3);
+    expect(stamp).toHaveAttribute('aria-valuenow', '3');
+
+    await user.keyboard('{Shift>}{ArrowRight}{/Shift}');
+    expect(tiltDeg(stamp)).toBe(8);
+
+    await user.keyboard('{ArrowLeft}');
+    expect(tiltDeg(stamp)).toBe(7);
+
+    await user.keyboard('{Home}');
+    expect(tiltDeg(stamp)).toBe(0);
+  });
+
+  it('キーボードで目標角度にして捺印できる（#490）', async () => {
+    const { user, onComplete, stamp, confirm } = setup();
+    stamp.focus();
+    await user.keyboard('{Shift>}{ArrowRight}{ArrowRight}{ArrowRight}{/Shift}');
+
+    await user.click(confirm);
+
+    expect(onComplete).toHaveBeenCalledWith({ actual: 15, score: 'excellent' });
   });
 });

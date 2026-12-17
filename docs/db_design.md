@@ -37,6 +37,6 @@
   - `hankoState` (Map): クリア時の捺印データ（座標、回転）
 
 ## 2. アクセスパターン
-1. **ユーザー進捗取得**: `GetItem` from `Users` where `userId` = ?
-2. **ステージ情報取得**: `GetItem` from `Stages` where `stageId` = ?
+1. **ユーザー進捗取得**: `Users` から `userId` をキーに `GetItem` する
+2. **ステージ情報取得**: `Stages` から `stageId` をキーに `GetItem` する
 3. **進捗更新**: `UpdateItem` in `Users` (increment `currentStage`)

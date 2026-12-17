@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type KeyboardEvent } from 'react';
 import type { Rule } from '@/types/scenario';
 import { scoreByTargetTolerance, type MinigameScore } from '@/lib/scoring';
 
@@ -65,6 +65,21 @@ export default function LongPressStampMinigame({ rule, onComplete }: LongPressSt
     onComplete(nextResult);
   };
 
+  // キーボード操作（issue #490 アクセシビリティ）: Space / Enter の
+  // 押し下げで開始し、離した時点で確定する。キーリピート（repeat）は
+  // 開始時刻を上書きしないよう無視し、スクロール等の既定動作も止める。
+  const handleKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
+    if (e.key !== ' ' && e.key !== 'Enter') return;
+    e.preventDefault();
+    if (!e.repeat) handlePressStart();
+  };
+
+  const handleKeyUp = (e: KeyboardEvent<HTMLButtonElement>) => {
+    if (e.key !== ' ' && e.key !== 'Enter') return;
+    e.preventDefault();
+    handlePressEnd();
+  };
+
   const opacity = Math.min(1, MIN_OPACITY + (pressElapsedMs / MAX_VISUAL_PRESS_MS) * (1 - MIN_OPACITY));
 
   return (
@@ -89,6 +104,8 @@ export default function LongPressStampMinigame({ rule, onComplete }: LongPressSt
         onMouseLeave={handlePressEnd}
         onTouchStart={handlePressStart}
         onTouchEnd={handlePressEnd}
+        onKeyDown={handleKeyDown}
+        onKeyUp={handleKeyUp}
         disabled={!!result}
         className="btn btn-danger px-4 py-2 fw-bold shadow-sm"
       >
