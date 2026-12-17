@@ -1,3 +1,10 @@
+# [1.17.0](https://github.com/bamiyanapp/hanko-master-kentei/compare/v1.16.0...v1.17.0) (2026-12-17)
+
+
+### Features
+
+* 進められる変更をまとめる ([#498](https://github.com/bamiyanapp/hanko-master-kentei/issues/498)) ([578aa1c](https://github.com/bamiyanapp/hanko-master-kentei/commit/578aa1ceb2f3eca932ee23384079a30cfe5c2728)), closes [#206](https://github.com/bamiyanapp/hanko-master-kentei/issues/206)
+
 # [1.16.0](https://github.com/bamiyanapp/hanko-master-kentei/compare/v1.15.0...v1.16.0) (2026-12-17)
 
 
