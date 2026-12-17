@@ -12,8 +12,10 @@ import EndingSequence from '@/components/EndingSequence';
 import ScenarioResultScreen from '@/components/ScenarioResultScreen';
 import type { JudgementResult } from '@/lib/judgement';
 import { RANK_NAMES, getProgress, recordScenarioClear, type Progress } from '@/lib/rank';
+import PlayHistoryScreen from '@/components/PlayHistoryScreen';
+import { getPlayHistory, recordPlay, type PlayHistoryEntry } from '@/lib/playHistory';
 
-type Screen = 'top' | 'selection' | 'game' | 'result' | 'ending';
+type Screen = 'top' | 'selection' | 'game' | 'result' | 'ending' | 'history';
 
 const INITIAL_PROGRESS: Progress = { rankIndex: 0, points: 0, clearedScenarioIds: [] };
 
@@ -30,6 +32,7 @@ export default function Home() {
   // （#200）で昇格演出を表示する。昇格していなければnullのまま
   // （issue #200「合格時は次ステージ・次案件、または昇格判定へ進む」に対応）。
   const [rankUpTo, setRankUpTo] = useState<number | null>(null);
+  const [playHistory, setPlayHistory] = useState<PlayHistoryEntry[]>([]);
 
   // URLパラメータと状態の同期用関数。ApplicationStageFlow内部のステージ・
   // ルール進行状況はコンポーネント自身が状態を持つ設計（#194）のため、
@@ -98,6 +101,9 @@ export default function Home() {
   };
 
   const handleScenarioComplete = (result: JudgementResult) => {
+    if (selectedScenario) {
+      setPlayHistory(recordPlay(selectedScenario, result));
+    }
     setScenarioResult(result);
     setScreen('result');
     updateUrl('result', selectedScenario?.id ?? null);
@@ -128,6 +134,10 @@ export default function Home() {
     setScreen('ending');
     updateUrl('ending', null);
   };
+
+  if (screen === 'history') {
+    return <PlayHistoryScreen history={playHistory} onBack={handleBackToTop} />;
+  }
 
   if (screen === 'ending') {
     return <EndingSequence onFinish={handleBackToTop} />;
@@ -207,8 +217,15 @@ export default function Home() {
           <button className="btn btn-outline-secondary" disabled>
             実績（Coming soon）
           </button>
-          <button className="btn btn-outline-secondary" disabled>
-            ランキング（Coming soon）
+          <button
+            className="btn btn-outline-secondary"
+            onClick={() => {
+              playClickSound();
+              setPlayHistory(getPlayHistory());
+              setScreen('history');
+            }}
+          >
+            プレイ履歴
           </button>
         </div>
 

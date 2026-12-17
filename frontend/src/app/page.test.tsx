@@ -84,7 +84,8 @@ describe('Home（トップ画面）', () => {
       expect(screen.getByText('0点')).toBeInTheDocument();
       expect(screen.getByRole('button', { name: '検定を受ける' })).toBeEnabled();
       expect(screen.getByRole('button', { name: /実績/ })).toBeDisabled();
-      expect(screen.getByRole('button', { name: /ランキング/ })).toBeDisabled();
+      // プレイ履歴（issue #206）は実装済みで押せる。オンラインランキングは未実装
+      expect(screen.getByRole('button', { name: 'プレイ履歴' })).toBeEnabled();
     });
 
     it('保存済みの進捗（実績ポイントとそれに応じた階級）を復元して表示する', async () => {
