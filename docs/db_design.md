@@ -1,5 +1,11 @@
 # データベース設計 (DynamoDB)
 
+> 現時点ではデータベースを使っていない。
+> 進捗はブラウザの `localStorage` へ保存する（`frontend/src/lib/rank.ts`）。
+> 本書は、オンラインランキング・プレイ履歴（issue #206）で
+> DynamoDBを導入する場合の将来案である。
+> `backend/serverless.yml` にもテーブル定義はまだ無い。
+
 ## 1. テーブル設計
 
 ### 1.1 Users テーブル
