@@ -1,30 +1,45 @@
 # システムアーキテクチャ設計
 
 ## 1. 構成概要
-本システムは React (Next.js) をフロントエンドに、AWS Lambda と DynamoDB をバックエンドに使用したサーバーレスアーキテクチャで構成される。インフラ管理には OSLS（Serverless Framework互換のOSSフォーク、`serverless.yml`形式の設定を引き継ぐ）を使用する。
+
+現行のMVPは、フロントエンドのみで完結する構成である。
+判定・スコア・ランク・進捗は、すべてブラウザ内で処理する。
+進捗（実績ポイント・クリア済み案件）は `localStorage` へ保存する。
+バックエンド（`backend/handler.js`）はスタブのみで、フロントエンドから呼び出していない。
+データベースも現時点では使っていない。
 
 ## 2. 技術スタック
-- **Frontend**: Next.js (React), TypeScript, Tailwind CSS
-- **Backend**: AWS Lambda, API Gateway
-- **Database**: DynamoDB
+
+- **Frontend**: Next.js (React), TypeScript, Bootstrap
+- **Backend**: AWS Lambda, API Gateway（スタブのみ。未接続）
+- **Database**: なし（進捗は `localStorage`）。DynamoDBは将来案
 - **Infrastructure**: OSLS（Serverless Framework互換のOSSフォーク）
-- **AI Integration**: OpenAI API / Gemini API (将来)
+- **AI Integration**: 未実装（Phase 2/3、issue #203〜#209）
 
 ## 3. コンポーネント構成
 
 ### 3.1 フロントエンド (Next.js)
-- 捺印キャンバス：ドラッグ＆ドロップ、回転などの操作
-- ステージ管理：現在の進捗保存、画面遷移
-- 判定結果表示：差し戻し理由や合格通知の表示
+
+- 案件選択：8案件（`frontend/src/data/scenarios.ts`）から選ぶ。
+- ステージ進行：各案件は起票・再鑑・検閲の3ステージで構成する。
+- 捺印ミニゲーム：回転・飛び回る印鑑・長押し・位置合わせ・お辞儀の5種。
+- 判定：`frontend/src/lib/judgement.ts` がルールごとに採点する。
+- 昇格：`frontend/src/lib/rank.ts` が実績ポイントからランクを決める。
+- エンディング：最高ランク到達後に電子承認システム導入を告げる。
 
 ### 3.2 バックエンド (AWS Lambda)
-- `judgeHanko`: 捺印の位置・角度等を受け取り、ステージごとのルールに基づき合否を判定する
-- `getStage`: 現在のステージ情報、必要とされるマナー（ルール）を取得する
-- `updateProgress`: ユーザーの進捗を保存する
 
-### 3.3 データベース (DynamoDB)
-- `Users`: ユーザーID、現在のステージ、トータルスコア
-- `Stages`: ステージID、タイトル、判定基準、差し戻しメッセージ集
+`backend/handler.js` の3関数は、入力をそのまま返すスタブである。
+
+- `judgeHanko`: 将来、捺印の合否判定を担う想定。
+- `getStage`: 将来、ステージ情報の取得を担う想定。
+- `updateProgress`: 将来、進捗の保存を担う想定（issue #206）。
+
+### 3.3 データベース
+
+現時点ではデータベースを使っていない。
+`backend/serverless.yml` にもテーブル定義は無い。
+将来のテーブル案は [db_design.md](db_design.md) に残す。
 
 ## 4. インフラ構成図 (イメージ)
 
@@ -33,11 +48,11 @@
 
 ```mermaid
 graph TD
-    User[User Browser] --> Frontend[Next.js / Vercel or S3+CloudFront]
-    Frontend --> APIGateway[Amazon API Gateway]
-    APIGateway --> Lambda[AWS Lambda]
-    Lambda --> DynamoDB[(Amazon DynamoDB)]
-    Lambda --> AI[OpenAI/Gemini API]
+    User[User Browser] --> Frontend[Next.js / GitHub Pages]
+    Frontend --> LocalStorage[(localStorage)]
+    Frontend -.将来.-> APIGateway[Amazon API Gateway]
+    APIGateway -.-> Lambda[AWS Lambda]
+    Lambda -.-> DynamoDB[(Amazon DynamoDB)]
 ```
 
 上記の```mermaid```ブロックはPR差分ビュー・API経由でのファイル取得等ではテキストのまま表示され図として確認できない（[bamiyanapp/karuta#824](https://github.com/bamiyanapp/karuta/issues/824)）。ソース（mermaid記法）はこのまま維持しつつ、下記は`enable_mermaid_render`（`render-mermaid-diagrams` job）が`main`へのマージのたびに再レンダリングし、`docs-diagrams`ブランチの`latest/`へ上書き公開している画像（常に最新版）。
@@ -47,5 +62,7 @@ graph TD
 ![Architecture (rendered)](https://raw.githubusercontent.com/bamiyanapp/hanko-master-kentei/docs-diagrams/latest/architecture.png)
 
 ## 5. デプロイフロー
-1. OSLS (`osls deploy`) により AWS リソース（Lambda, API Gateway, DynamoDB）を構築。
-2. フロントエンドは別途ホスティング環境（Vercel推奨）へデプロイ。
+
+1. フロントエンドはGitHub Pagesへデプロイする。
+2. バックエンドはOSLS（`npx osls deploy`）でAWSへデプロイする。
+3. デプロイの正は `.github/workflows/cd.yml` とする。
