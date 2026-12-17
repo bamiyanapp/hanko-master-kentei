@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { getPlayHistory, recordPlay, MAX_HISTORY_ENTRIES } from './playHistory';
+import { getPlayHistory, recordPlay, bestScoresByScenario, MAX_HISTORY_ENTRIES, type PlayHistoryEntry } from './playHistory';
 import type { JudgementResult } from './judgement';
 
 const result = (passed: boolean, overallScore: number): JudgementResult => ({
@@ -34,5 +34,31 @@ describe('playHistory (issue #206)', () => {
     expect(getPlayHistory()).toEqual([]);
     window.localStorage.setItem('hanko-master-kentei:play-history', JSON.stringify([{ nope: 1 }]));
     expect(getPlayHistory()).toEqual([]);
+  });
+
+  it('bestScoresByScenarioは案件ごとの最高点・挑戦回数・合格回数を返す', () => {
+    const entry = (
+      scenarioId: string,
+      scenarioTitle: string,
+      overallScore: number,
+      passed: boolean
+    ): PlayHistoryEntry => ({
+      scenarioId,
+      scenarioTitle,
+      overallScore,
+      passed,
+      playedAt: '2026-12-18T00:00:00Z',
+    });
+    const best = bestScoresByScenario([
+      entry('a', '案件A', 70, true),
+      entry('b', '案件B', 95, true),
+      entry('a', '案件A', 88, true),
+      entry('a', '案件A', 40, false),
+    ]);
+    expect(best).toEqual([
+      { scenarioId: 'b', scenarioTitle: '案件B', bestScore: 95, playCount: 1, passCount: 1 },
+      { scenarioId: 'a', scenarioTitle: '案件A', bestScore: 88, playCount: 3, passCount: 2 },
+    ]);
+    expect(bestScoresByScenario([])).toEqual([]);
   });
 });

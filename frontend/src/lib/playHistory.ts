@@ -61,3 +61,36 @@ export function recordPlay(
   }
   return history;
 }
+
+// 案件ごとの自己ベスト（issue #206のランキングのうち、端末内で完結する分）。
+// オンラインランキング（他者との比較）は認証・DB設計の判断が前提のため扱わない。
+export type ScenarioBestScore = {
+  scenarioId: string;
+  scenarioTitle: string;
+  bestScore: number;
+  playCount: number;
+  passCount: number;
+};
+
+export function bestScoresByScenario(history: PlayHistoryEntry[]): ScenarioBestScore[] {
+  const byScenario = new Map<string, ScenarioBestScore>();
+  for (const entry of history) {
+    const current = byScenario.get(entry.scenarioId);
+    if (!current) {
+      byScenario.set(entry.scenarioId, {
+        scenarioId: entry.scenarioId,
+        scenarioTitle: entry.scenarioTitle,
+        bestScore: entry.overallScore,
+        playCount: 1,
+        passCount: entry.passed ? 1 : 0,
+      });
+    } else {
+      current.bestScore = Math.max(current.bestScore, entry.overallScore);
+      current.playCount += 1;
+      if (entry.passed) current.passCount += 1;
+    }
+  }
+  return [...byScenario.values()].sort(
+    (a, b) => b.bestScore - a.bestScore || a.scenarioTitle.localeCompare(b.scenarioTitle, 'ja')
+  );
+}
