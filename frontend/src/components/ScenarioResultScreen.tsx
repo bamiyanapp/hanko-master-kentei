@@ -1,4 +1,12 @@
+import { useEffect, useState } from 'react';
 import type { Scenario } from '@/types/scenario';
+import {
+  isSpeechSupported,
+  isSpeechEnabled,
+  setSpeechEnabled,
+  speak,
+  stopSpeaking,
+} from '@/lib/speech';
 import { METRIC_NAMES, type JudgementResult } from '@/lib/judgement';
 import { RANK_NAMES } from '@/lib/rank';
 
@@ -22,6 +30,30 @@ export default function ScenarioResultScreen({
   onBackToSelection,
   onShowEnding,
 }: ScenarioResultScreenProps) {
+  // 音声実況（issue #207）。有効な場合は結果表示時に判定コメントを
+  // 自動で読み上げ、画面を離れる時に止める。
+  const [speechEnabled, setSpeechEnabledState] = useState(false);
+  const speechSupported = isSpeechSupported();
+
+  useEffect(() => {
+    const enabled = isSpeechEnabled();
+    setSpeechEnabledState(enabled);
+    if (enabled) {
+      speak(result.comment);
+    }
+    return () => stopSpeaking();
+    // 結果画面の表示ごとに1回だけ読み上げる
+  }, []);
+
+  const handleToggleSpeech = () => {
+    const next = !speechEnabled;
+    setSpeechEnabled(next);
+    setSpeechEnabledState(next);
+    if (next) {
+      speak(result.comment);
+    }
+  };
+
   return (
     <main className="d-flex min-vh-100 flex-column align-items-center justify-content-center p-4 p-md-5 bg-light">
       <div className="card w-100 shadow-sm" style={{ maxWidth: '42rem' }}>
@@ -43,6 +75,26 @@ export default function ScenarioResultScreen({
             </h3>
             <p className="small mb-0">{result.comment}</p>
           </div>
+
+          {speechSupported && (
+            <div className="d-flex align-items-center gap-2 mb-4">
+              <button
+                type="button"
+                className="btn btn-outline-secondary btn-sm"
+                aria-pressed={speechEnabled}
+                onClick={handleToggleSpeech}
+              >
+                {speechEnabled ? '🔊 音声実況オン' : '🔇 音声実況オフ'}
+              </button>
+              <button
+                type="button"
+                className="btn btn-outline-secondary btn-sm"
+                onClick={() => speak(result.comment)}
+              >
+                コメントを読み上げる
+              </button>
+            </div>
+          )}
 
           <div className="row row-cols-2 g-3 mb-4">
             {METRIC_NAMES.map((metric) => (

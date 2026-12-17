@@ -14,8 +14,10 @@ export default [
       },
     },
     rules: {
-      "no-unused-vars": "warn",
+      "no-unused-vars": "error",
       complexity: ["error", 10],
+      // dev-standardsの必須ルール（issue #490）
+      "max-lines": ["error", { max: 300, skipBlankLines: true, skipComments: true }],
     },
   },
   {

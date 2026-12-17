@@ -13,9 +13,16 @@ export default tseslint.config(
   {
     rules: {
       "no-unused-vars": "off",
-      "@typescript-eslint/no-unused-vars": "off",
+      "@typescript-eslint/no-unused-vars": "error",
       complexity: ["error", 10],
+      // dev-standardsの必須ルール（issue #490）。既に超えるファイルは
+      // 下のラチェット値で固定する。
+      "max-lines": ["error", { max: 300, skipBlankLines: true, skipComments: true }],
     },
+  },
+  {
+    files: ["src/data/scenarios.ts"],
+    rules: { "max-lines": ["error", { max: 650, skipBlankLines: true, skipComments: true }] },
   },
   {
     // Service Worker（public/配下、ビルド時に加工されずそのままコピーされる）は
