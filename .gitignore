@@ -42,3 +42,9 @@ next-env.d.ts
 # semantic-release（enable_shared_release_config: trueによりCI実行時にdev-standardsから
 # コピーされる一時ファイル。コミット対象外）
 release-config.cjs
+
+# Lighthouse CI / Playwright E2E（issue #490）
+frontend/lhci-reports/
+frontend/.lighthouseci/
+frontend/test-results/
+frontend/playwright-report/

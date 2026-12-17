@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type KeyboardEvent } from 'react';
 import type { Rule } from '@/types/scenario';
 import { scoreByTargetTolerance, type MinigameScore } from '@/lib/scoring';
 
@@ -45,6 +45,23 @@ export default function TiltStampMinigame({ rule, onComplete }: TiltStampMinigam
     setStartX(null);
   };
 
+  // キーボード操作（issue #490 アクセシビリティ）: ドラッグできない
+  // 利用者向けに、左右キーで1度ずつ（Shift併用で5度）傾けられる。
+  const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (result) return;
+    const step = e.shiftKey ? 5 : 1;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      setTiltDeg((deg) => Math.min(MAX_TILT_DEG, deg + step));
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
+      e.preventDefault();
+      setTiltDeg((deg) => Math.max(-MAX_TILT_DEG, deg - step));
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      setTiltDeg(0);
+    }
+  };
+
   const handleConfirm = () => {
     const score = scoreByTargetTolerance(rule, tiltDeg);
     const nextResult: TiltStampResult = { actual: tiltDeg, score };
@@ -63,8 +80,15 @@ export default function TiltStampMinigame({ rule, onComplete }: TiltStampMinigam
       onTouchEnd={handleDragEnd}
     >
       <div
-        role="button"
+        role="slider"
         tabIndex={0}
+        aria-label="印影の傾き（左右キーで調整、Shift併用で5度ずつ）"
+        aria-orientation="horizontal"
+        aria-valuemin={-MAX_TILT_DEG}
+        aria-valuemax={MAX_TILT_DEG}
+        aria-valuenow={tiltDeg}
+        aria-valuetext={`${tiltDeg}度`}
+        onKeyDown={handleKeyDown}
         onMouseDown={(e) => handleDragStart(e.clientX)}
         onTouchStart={(e) => handleDragStart(e.touches[0].clientX)}
         style={{

@@ -1,11 +1,19 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type KeyboardEvent } from 'react';
 import type { Rule } from '@/types/scenario';
 import { scoreByTargetTolerance, type MinigameScore } from '@/lib/scoring';
 
 // 1「距離単位」（Rule.target・toleranceと同じ単位）あたりの見た目上のピクセル数
 const PIXELS_PER_UNIT = 40;
+
+// キーボード操作の可動範囲と刻み（issue #490 アクセシビリティ）。
+// 既存シナリオの目標は0.3〜1.2単位・許容差は最小0.12単位のため、
+// 0.05単位刻み（Shift併用で0.25単位）なら許容差内に収められる。
+const KEYBOARD_MIN_UNITS = -2;
+const KEYBOARD_MAX_UNITS = 3;
+const KEYBOARD_STEP_UNITS = 0.05;
+const KEYBOARD_LARGE_STEP_UNITS = 0.25;
 
 export type DragDropStampResult = {
   actual: number; // 基準位置からの距離（Rule.target・toleranceと同じ単位、下方向が正）
@@ -58,6 +66,34 @@ export default function DragDropStampMinigame({
     onComplete(nextResult);
   };
 
+  const completeWithOffset = (units: number) => {
+    const score = scoreByTargetTolerance(rule, units);
+    const nextResult: DragDropStampResult = { actual: units, score };
+    setResult(nextResult);
+    onComplete(nextResult);
+  };
+
+  // キーボード操作（issue #490）: 上下キーで位置を調整し、
+  // Enter / Space で離したものとして確定する。
+  const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (result) return;
+    const step = e.shiftKey ? KEYBOARD_LARGE_STEP_UNITS : KEYBOARD_STEP_UNITS;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+      e.preventDefault();
+      setOffsetUnits((units) =>
+        Math.min(KEYBOARD_MAX_UNITS, Math.round((units + step) * 100) / 100),
+      );
+    } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+      e.preventDefault();
+      setOffsetUnits((units) =>
+        Math.max(KEYBOARD_MIN_UNITS, Math.round((units - step) * 100) / 100),
+      );
+    } else if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      completeWithOffset(offsetUnits);
+    }
+  };
+
   return (
     <div className="d-flex flex-column align-items-center gap-3 w-100">
       <div
@@ -83,8 +119,15 @@ export default function DragDropStampMinigame({
 
         {/* プレイヤーが動かす印影 */}
         <div
-          role="button"
+          role="slider"
           tabIndex={0}
+          aria-label="印影の位置（上下キーで調整、Shift併用で大きく移動、Enterで確定）"
+          aria-orientation="vertical"
+          aria-valuemin={KEYBOARD_MIN_UNITS}
+          aria-valuemax={KEYBOARD_MAX_UNITS}
+          aria-valuenow={offsetUnits}
+          aria-valuetext={`基準位置から${offsetUnits}単位`}
+          onKeyDown={handleKeyDown}
           onMouseDown={(e) => handleDragStart(e.clientY)}
           onTouchStart={(e) => handleDragStart(e.touches[0].clientY)}
           className="position-absolute start-50 translate-middle-x rounded-circle border border-2 border-danger d-flex align-items-center justify-content-center text-danger fw-bold user-select-none"

@@ -8,6 +8,7 @@ import "@fontsource/m-plus-rounded-1c/700.css";
 import "./globals.css";
 import ServiceWorkerRegistration from "../components/ServiceWorkerRegistration";
 import UpdateNotifier from "../components/UpdateNotifier";
+import { CONTENT_SECURITY_POLICY } from "../lib/contentSecurityPolicy";
 
 export const metadata: Metadata = {
   title: "ハンコマスター検定",
@@ -43,6 +44,11 @@ export default function RootLayout({
   return (
     <html lang="ja">
       <body className="antialiased">
+        {/* CSPはGitHub Pagesでヘッダー付与できないためmetaで付与する
+            （issue #490。方針はlib/contentSecurityPolicy.ts参照）。
+            Reactがmetaをheadへ巻き上げるため、body先頭に置いても
+            ビルド成果物ではhead内に出力される。 */}
+        <meta httpEquiv="Content-Security-Policy" content={CONTENT_SECURITY_POLICY} />
         <ServiceWorkerRegistration />
         <UpdateNotifier />
         {children}

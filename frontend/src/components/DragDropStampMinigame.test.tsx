@@ -21,7 +21,7 @@ function setup(props: { referenceLabel?: string } = {}) {
   const onComplete = vi.fn();
   const user = userEvent.setup();
   render(<DragDropStampMinigame rule={rule} onComplete={onComplete} {...props} />);
-  const stamp = screen.getByRole('button', { name: '鈴木' });
+  const stamp = screen.getByRole('slider', { name: /印影の位置/ });
   return { user, onComplete, stamp, area: stamp.parentElement as HTMLElement };
 }
 
@@ -145,5 +145,29 @@ describe('DragDropStampMinigame', () => {
 
     expect(onComplete).toHaveBeenCalledTimes(1);
     expect(stampOffsetPx(stamp)).toBe(offsetAfterComplete);
+  });
+
+  it('キーボードの上下キーで位置を調整し、Enterで確定できる（#490）', async () => {
+    const { user, onComplete, stamp } = setup();
+    stamp.focus();
+
+    // Shift併用0.25単位 × 4回 = 1単位（目標ちょうど）
+    await user.keyboard('{Shift>}{ArrowDown}{ArrowDown}{ArrowDown}{ArrowDown}{/Shift}');
+    expect(stamp).toHaveAttribute('aria-valuenow', '1');
+    expect(onComplete).not.toHaveBeenCalled();
+
+    await user.keyboard('{Enter}');
+
+    expect(onComplete).toHaveBeenCalledTimes(1);
+    expect(onComplete).toHaveBeenCalledWith({ actual: 1, score: 'excellent' });
+  });
+
+  it('キーボードの通常刻みは0.05単位で、上キーで戻せる（#490）', async () => {
+    const { user, stamp } = setup();
+    stamp.focus();
+
+    await user.keyboard('{ArrowDown}{ArrowDown}{ArrowUp}');
+
+    expect(stamp).toHaveAttribute('aria-valuenow', '0.05');
   });
 });

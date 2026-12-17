@@ -1,24 +1,26 @@
 # CI/CD Pipeline Specification（hanko-master-kentei固有）
 
-共通のCI/CDパイプライン仕様（Architecture・`reusable-ci.yml` / `reusable-cd.yml` の実行内容・リリース運用等）は
+共通のCI/CDパイプライン仕様は
 [dev-standards/docs/cicd-pipeline-specification.md](../dev-standards/docs/cicd-pipeline-specification.md) を参照する。
+Architecture・`reusable-ci.yml` / `reusable-cd.yml` の実行内容・リリース運用等が対象である。
 
 本ドキュメントには、共通ドキュメントに書かれていない本リポジトリ固有のデプロイ内容のみを記載する。
 
 ## CI（`.github/workflows/ci.yml`）
 
 `dev-standards` の `reusable-ci.yml` を呼び出す（`node_version: "24"` / `workspaces: true`）。
-本リポジトリは semantic-release によるバージョン管理・リリースを行わないため、非推奨input `enable_release`（reusable-cd.ymlへ移動済み）は指定しない。
+semantic-release によるバージョン管理・リリースは `cd.yml` 側で担うため、非推奨input `enable_release`（reusable-cd.ymlへ移動済み）は指定しない。
 
 ## CD（`.github/workflows/cd.yml`）
 
-`reusable-cd.yml`（semantic-release・releaseブランチ運用が前提）は採用せず、`main` ブランチへのpushをトリガーに
-frontend・backendを直接デプロイする独自ワークフローを持つ。
+`main` ブランチへのpushをトリガーとする独自ワークフローを持つ。
+`release` ジョブは `reusable-cd.yml`（semantic-release）を呼び出す（issue #261）。Conventional Commits の履歴からバージョン・GitHubタグ・Releaseを自動生成する。
+frontend・backendのデプロイジョブは `needs: release` でその後に実行される。バージョン更新コミットを含む最新の `main` をcheckoutしてからデプロイする。
 
 ### frontend（GitHub Pages）
 
 - dev-standardsの共通複合action `deploy-github-pages`（タグ固定参照、`workspaces: true`）を呼び出す
-- リポジトリルートで `npm ci`（npm workspaces構成のため） → `frontend` で `npm run build`（Next.jsの静的エクスポート、出力先 `frontend/out`） → `actions/upload-pages-artifact` → `actions/deploy-pages` でGitHub Pagesへデプロイ
+- リポジトリルートで `npm ci`（npm workspaces構成のため）を実行する。次に `frontend` で `npm run build`（Next.jsの静的エクスポート、出力先 `frontend/out`）を実行する。最後に `actions/upload-pages-artifact` → `actions/deploy-pages` でGitHub Pagesへデプロイする
 
 ### backend（OSLS / AWS Lambda）
 

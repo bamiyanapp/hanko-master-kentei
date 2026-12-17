@@ -51,7 +51,7 @@ const accept = (user: User) => user.click(screen.getByRole('button', { name: '�
 
 // お辞儀ミニゲームを15度傾けて捺印する（excellent）
 async function stampTiltPerfectly(user: User) {
-  const stamp = screen.getByRole('button', { name: '鈴木' });
+  const stamp = screen.getByRole('slider', { name: /印影の傾き/ });
   await user.pointer([
     { keys: '[MouseLeft>]', target: stamp, coords: { clientX: 100 } },
     { target: stamp, coords: { clientX: 130 } },
