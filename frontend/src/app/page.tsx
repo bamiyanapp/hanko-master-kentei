@@ -13,7 +13,7 @@ import ScenarioResultScreen from '@/components/ScenarioResultScreen';
 import type { JudgementResult } from '@/lib/judgement';
 import { RANK_NAMES, getProgress, recordScenarioClear, type Progress } from '@/lib/rank';
 import PlayHistoryScreen from '@/components/PlayHistoryScreen';
-import { getPlayHistory, recordPlay, type PlayHistoryEntry } from '@/lib/playHistory';
+import { clearPlayHistory, getPlayHistory, recordPlay, type PlayHistoryEntry } from '@/lib/playHistory';
 
 type Screen = 'top' | 'selection' | 'game' | 'result' | 'ending' | 'history';
 
@@ -136,7 +136,16 @@ export default function Home() {
   };
 
   if (screen === 'history') {
-    return <PlayHistoryScreen history={playHistory} onBack={handleBackToTop} />;
+    return (
+      <PlayHistoryScreen
+        history={playHistory}
+        onBack={handleBackToTop}
+        onClearHistory={() => {
+          clearPlayHistory();
+          setPlayHistory([]);
+        }}
+      />
+    );
   }
 
   if (screen === 'ending') {

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
 import PlayHistoryScreen from './PlayHistoryScreen';
 import type { PlayHistoryEntry } from '@/lib/playHistory';
@@ -35,5 +35,29 @@ describe('PlayHistoryScreen (issue #206)', () => {
     expect(screen.getByText(/まだ履歴がありません/)).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: '自己ベスト' })).not.toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'ハイスコア（全案件）' })).not.toBeInTheDocument();
+  });
+  it('集計を表示し、確認を挟んで履歴削除を呼ぶ', () => {
+    const onClearHistory = vi.fn();
+    render(
+      <PlayHistoryScreen
+        history={[
+          entry('a', '案件A', 90, true, '2026-12-18T10:00:00Z'),
+          entry('b', '案件B', 40, false, '2026-12-18T09:00:00Z'),
+        ]}
+        onBack={vi.fn()}
+        onClearHistory={onClearHistory}
+      />
+    );
+    expect(screen.getByRole('heading', { name: '集計' })).toBeInTheDocument();
+    expect(screen.getByText(/2回挑戦（2案件）・合格1回（合格率50%）・平均65点・最高90点/)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: '履歴をすべて消す' }));
+    expect(onClearHistory).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'やめる' }));
+    expect(onClearHistory).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: '履歴をすべて消す' }));
+    fireEvent.click(screen.getByRole('button', { name: '消す' }));
+    expect(onClearHistory).toHaveBeenCalledTimes(1);
   });
 });

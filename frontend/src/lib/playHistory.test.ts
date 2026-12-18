@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { getPlayHistory, recordPlay, bestScoresByScenario, topPlays, MAX_HISTORY_ENTRIES, type PlayHistoryEntry } from './playHistory';
+import { getPlayHistory, recordPlay, bestScoresByScenario, topPlays, playHistorySummary, clearPlayHistory, MAX_HISTORY_ENTRIES, type PlayHistoryEntry } from './playHistory';
 import type { JudgementResult } from './judgement';
 
 const result = (passed: boolean, overallScore: number): JudgementResult => ({
@@ -97,5 +97,37 @@ describe('playHistory (issue #206)', () => {
     expect(history[0].playedAt).toBe('2026-12-18T08:00:00Z');
     expect(topPlays([], 10)).toEqual([]);
     expect(topPlays(history, 0)).toEqual([]);
+  });
+  it('playHistorySummaryは総挑戦・合格率・平均点・最高点・案件数を返す', () => {
+    const entry = (scenarioId: string, overallScore: number, passed: boolean): PlayHistoryEntry => ({
+      scenarioId,
+      scenarioTitle: `案件${scenarioId}`,
+      overallScore,
+      passed,
+      playedAt: '2026-12-18T10:00:00Z',
+    });
+    expect(playHistorySummary([entry('a', 90, true), entry('b', 40, false), entry('a', 80, true)])).toEqual({
+      totalPlays: 3,
+      passCount: 2,
+      passRate: 67,
+      averageScore: 70,
+      bestScore: 90,
+      scenarioCount: 2,
+    });
+    expect(playHistorySummary([])).toEqual({
+      totalPlays: 0,
+      passCount: 0,
+      passRate: 0,
+      averageScore: 0,
+      bestScore: 0,
+      scenarioCount: 0,
+    });
+  });
+
+  it('clearPlayHistoryで保存済みの履歴が消える', () => {
+    recordPlay({ id: 'a', title: '案件A' }, result(true, 90), new Date('2026-12-18T10:00:00Z'));
+    expect(getPlayHistory()).toHaveLength(1);
+    clearPlayHistory();
+    expect(getPlayHistory()).toEqual([]);
   });
 });
