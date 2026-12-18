@@ -15,15 +15,20 @@ export type PlayHistoryEntry = {
   playedAt: string; // ISO 8601
 };
 
+const isNonEmptyString = (value: unknown): value is string =>
+  typeof value === 'string' && value.length > 0;
+
 function isEntry(value: unknown): value is PlayHistoryEntry {
   if (!value || typeof value !== 'object') return false;
   const e = value as Record<string, unknown>;
   return (
-    typeof e.scenarioId === 'string' &&
-    typeof e.scenarioTitle === 'string' &&
+    isNonEmptyString(e.scenarioId) &&
+    isNonEmptyString(e.scenarioTitle) &&
     typeof e.overallScore === 'number' &&
+    Number.isFinite(e.overallScore) &&
     typeof e.passed === 'boolean' &&
-    typeof e.playedAt === 'string'
+    isNonEmptyString(e.playedAt) &&
+    !Number.isNaN(Date.parse(e.playedAt))
   );
 }
 

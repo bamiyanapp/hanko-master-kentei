@@ -36,6 +36,20 @@ describe('playHistory (issue #206)', () => {
     expect(getPlayHistory()).toEqual([]);
   });
 
+  it('型は合っていても値が不正な履歴は読み飛ばす', () => {
+    const valid = {
+      scenarioId: 'a', scenarioTitle: '案件A', overallScore: 80,
+      passed: true, playedAt: '2026-12-18T00:00:00Z',
+    };
+    window.localStorage.setItem('hanko-master-kentei:play-history', JSON.stringify([
+      valid,
+      { ...valid, scenarioId: '' },
+      { ...valid, overallScore: null },
+      { ...valid, playedAt: 'not-a-date' },
+    ]));
+    expect(getPlayHistory()).toEqual([valid]);
+  });
+
   it('bestScoresByScenarioは案件ごとの最高点・挑戦回数・合格回数を返す', () => {
     const entry = (
       scenarioId: string,
