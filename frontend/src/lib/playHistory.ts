@@ -99,3 +99,21 @@ export function bestScoresByScenario(history: PlayHistoryEntry[]): ScenarioBestS
     (a, b) => b.bestScore - a.bestScore || a.scenarioTitle.localeCompare(b.scenarioTitle, 'ja')
   );
 }
+
+// 全案件を通したハイスコア上位（issue #206のランキングのうち、端末内で
+// 完結する分）。同点の場合は新しい記録を上位にする。元の履歴の並びは
+// 変えない。
+export const TOP_PLAYS_LIMIT = 10;
+
+export function topPlays(
+  history: PlayHistoryEntry[],
+  limit: number = TOP_PLAYS_LIMIT
+): PlayHistoryEntry[] {
+  return [...history]
+    .sort(
+      (a, b) =>
+        b.overallScore - a.overallScore ||
+        Date.parse(b.playedAt) - Date.parse(a.playedAt)
+    )
+    .slice(0, Math.max(0, limit));
+}

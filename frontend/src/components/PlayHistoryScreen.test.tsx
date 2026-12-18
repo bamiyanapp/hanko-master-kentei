@@ -25,13 +25,15 @@ describe('PlayHistoryScreen (issue #206)', () => {
     );
     expect(screen.getByRole('heading', { name: '自己ベスト' })).toBeInTheDocument();
     expect(screen.getByText('2回挑戦・合格2回')).toBeInTheDocument();
-    expect(screen.getAllByText('95点')).toHaveLength(2);
-    expect(screen.getAllByText('88点')).toHaveLength(2); // 自己ベストと履歴の両方
+    expect(screen.getByRole('heading', { name: 'ハイスコア（全案件）' })).toBeInTheDocument();
+    expect(screen.getAllByText('95点')).toHaveLength(3); // 自己ベスト・ハイスコア・履歴
+    expect(screen.getAllByText('88点')).toHaveLength(3); // 自己ベスト・ハイスコア・履歴
   });
 
   it('履歴が無い場合は案内を表示する', () => {
     render(<PlayHistoryScreen history={[]} onBack={vi.fn()} />);
     expect(screen.getByText(/まだ履歴がありません/)).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: '自己ベスト' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'ハイスコア（全案件）' })).not.toBeInTheDocument();
   });
 });

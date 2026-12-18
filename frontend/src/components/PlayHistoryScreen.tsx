@@ -1,8 +1,9 @@
 'use client';
 
-import { bestScoresByScenario, type PlayHistoryEntry } from '@/lib/playHistory';
+import { bestScoresByScenario, topPlays, type PlayHistoryEntry } from '@/lib/playHistory';
 
-// issue #206: 端末内に保存したプレイ履歴の一覧と、案件ごとの自己ベスト。
+// issue #206: 端末内に保存したプレイ履歴の一覧と、案件ごとの自己ベスト、
+// 全案件を通したハイスコア上位。
 // オンラインランキングは認証・DB設計の判断待ちのため、ここでは自分の
 // 記録のみを表示する。
 export default function PlayHistoryScreen({
@@ -13,6 +14,7 @@ export default function PlayHistoryScreen({
   onBack: () => void;
 }) {
   const bestScores = bestScoresByScenario(history);
+  const top = topPlays(history);
   return (
     <main className="d-flex min-vh-100 flex-column align-items-center justify-content-center p-4 p-md-5 bg-light">
       <div className="card w-100 shadow-sm" style={{ maxWidth: '42rem' }}>
@@ -36,6 +38,28 @@ export default function PlayHistoryScreen({
                     </span>
                   </span>
                   <strong>{best.bestScore}点</strong>
+                </li>
+              ))}
+            </ol>
+            <h3 className="fs-6 fw-bold">ハイスコア（全案件）</h3>
+            <ol className="list-group list-group-numbered mb-4">
+              {top.map((entry, index) => (
+                <li
+                  key={`${entry.playedAt}-${index}`}
+                  className="list-group-item d-flex justify-content-between align-items-center"
+                >
+                  <span>
+                    {entry.scenarioTitle}
+                    <span className="text-secondary small ms-2">
+                      {new Date(entry.playedAt).toLocaleDateString('ja-JP')}
+                    </span>
+                  </span>
+                  <span>
+                    <strong>{entry.overallScore}点</strong>
+                    <span className={`badge ms-2 ${entry.passed ? 'text-bg-success' : 'text-bg-secondary'}`}>
+                      {entry.passed ? '合格' : '不合格'}
+                    </span>
+                  </span>
                 </li>
               ))}
             </ol>
