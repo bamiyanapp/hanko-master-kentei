@@ -1,3 +1,10 @@
+## [1.17.1](https://github.com/bamiyanapp/hanko-master-kentei/compare/v1.17.0...v1.17.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* **deps:** update dependency next to v16.5.3 ([#500](https://github.com/bamiyanapp/hanko-master-kentei/issues/500)) ([efc9542](https://github.com/bamiyanapp/hanko-master-kentei/commit/efc95422fa2376518678b09fab6858c616f89388))
+
 # [1.17.0](https://github.com/bamiyanapp/hanko-master-kentei/compare/v1.16.0...v1.17.0) (2026-12-17)
 
 
