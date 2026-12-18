@@ -1,3 +1,10 @@
+# [1.21.0](https://github.com/bamiyanapp/hanko-master-kentei/compare/v1.20.0...v1.21.0) (2026-12-18)
+
+
+### Features
+
+* **frontend:** プレイ履歴に集計表示と履歴削除を追加する ([#206](https://github.com/bamiyanapp/hanko-master-kentei/issues/206)) ([#513](https://github.com/bamiyanapp/hanko-master-kentei/issues/513)) ([57273a5](https://github.com/bamiyanapp/hanko-master-kentei/commit/57273a56fe45286208bb4ebc609bb3786f101a75))
+
 # [1.20.0](https://github.com/bamiyanapp/hanko-master-kentei/compare/v1.19.0...v1.20.0) (2026-12-18)
 
 
