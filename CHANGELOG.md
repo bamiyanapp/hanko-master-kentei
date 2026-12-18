@@ -1,3 +1,10 @@
+# [1.20.0](https://github.com/bamiyanapp/hanko-master-kentei/compare/v1.19.0...v1.20.0) (2026-12-18)
+
+
+### Features
+
+* **frontend:** プレイ履歴に全案件のハイスコア上位表示を追加する ([#206](https://github.com/bamiyanapp/hanko-master-kentei/issues/206)) ([#508](https://github.com/bamiyanapp/hanko-master-kentei/issues/508)) ([d675013](https://github.com/bamiyanapp/hanko-master-kentei/commit/d6750138ae86117cf10d1bdd88f6340c79c2d346))
+
 # [1.19.0](https://github.com/bamiyanapp/hanko-master-kentei/compare/v1.18.0...v1.19.0) (2026-12-18)
 
 
