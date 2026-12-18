@@ -117,3 +117,41 @@ export function topPlays(
     )
     .slice(0, Math.max(0, limit));
 }
+
+// 全履歴の集計（issue #206のプレイ履歴のうち、端末内で完結する分）。
+// 合格率は百分率の整数、平均点は小数第1位まで。履歴が無い場合は全て0。
+export type PlayHistorySummary = {
+  totalPlays: number;
+  passCount: number;
+  passRate: number;
+  averageScore: number;
+  bestScore: number;
+  scenarioCount: number;
+};
+
+export function playHistorySummary(history: PlayHistoryEntry[]): PlayHistorySummary {
+  if (history.length === 0) {
+    return { totalPlays: 0, passCount: 0, passRate: 0, averageScore: 0, bestScore: 0, scenarioCount: 0 };
+  }
+  const passCount = history.filter((entry) => entry.passed).length;
+  const totalScore = history.reduce((sum, entry) => sum + entry.overallScore, 0);
+  return {
+    totalPlays: history.length,
+    passCount,
+    passRate: Math.round((passCount / history.length) * 100),
+    averageScore: Math.round((totalScore / history.length) * 10) / 10,
+    bestScore: Math.max(...history.map((entry) => entry.overallScore)),
+    scenarioCount: new Set(history.map((entry) => entry.scenarioId)).size,
+  };
+}
+
+// 端末内のプレイ履歴をすべて消す（issue #206）。保存できなくても
+// ゲームは継続できるため、失敗は黙って諦める（recordPlayと同じ方針）。
+export function clearPlayHistory(): void {
+  if (typeof window === 'undefined' || !window.localStorage) return;
+  try {
+    window.localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // 消せなくてもゲームは継続できる
+  }
+}
