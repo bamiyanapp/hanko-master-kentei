@@ -1,3 +1,10 @@
+# [1.19.0](https://github.com/bamiyanapp/hanko-master-kentei/compare/v1.18.0...v1.19.0) (2026-12-18)
+
+
+### Features
+
+* 進められる変更をまとめる ([#506](https://github.com/bamiyanapp/hanko-master-kentei/issues/506)) ([d439e9f](https://github.com/bamiyanapp/hanko-master-kentei/commit/d439e9fd8f555fe8d40926dad7ea3e8e514ca49a)), closes [#206](https://github.com/bamiyanapp/hanko-master-kentei/issues/206)
+
 # [1.18.0](https://github.com/bamiyanapp/hanko-master-kentei/compare/v1.17.1...v1.18.0) (2026-12-18)
 
 
