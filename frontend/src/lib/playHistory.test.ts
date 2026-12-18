@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { getPlayHistory, recordPlay, bestScoresByScenario, MAX_HISTORY_ENTRIES, type PlayHistoryEntry } from './playHistory';
+import { getPlayHistory, recordPlay, bestScoresByScenario, topPlays, MAX_HISTORY_ENTRIES, type PlayHistoryEntry } from './playHistory';
 import type { JudgementResult } from './judgement';
 
 const result = (passed: boolean, overallScore: number): JudgementResult => ({
@@ -74,5 +74,28 @@ describe('playHistory (issue #206)', () => {
       { scenarioId: 'a', scenarioTitle: '案件A', bestScore: 88, playCount: 3, passCount: 2 },
     ]);
     expect(bestScoresByScenario([])).toEqual([]);
+  });
+  it('topPlaysは全案件の上位を点数順・同点は新しい順に返し、元の並びを変えない', () => {
+    const entry = (scenarioId: string, overallScore: number, playedAt: string): PlayHistoryEntry => ({
+      scenarioId,
+      scenarioTitle: `案件${scenarioId}`,
+      overallScore,
+      passed: overallScore >= 60,
+      playedAt,
+    });
+    const history = [
+      entry('a', 88, '2026-12-18T08:00:00Z'),
+      entry('b', 95, '2026-12-18T09:00:00Z'),
+      entry('a', 88, '2026-12-18T10:00:00Z'),
+      entry('c', 40, '2026-12-18T11:00:00Z'),
+    ];
+    expect(topPlays(history, 3).map((e) => e.playedAt)).toEqual([
+      '2026-12-18T09:00:00Z',
+      '2026-12-18T10:00:00Z',
+      '2026-12-18T08:00:00Z',
+    ]);
+    expect(history[0].playedAt).toBe('2026-12-18T08:00:00Z');
+    expect(topPlays([], 10)).toEqual([]);
+    expect(topPlays(history, 0)).toEqual([]);
   });
 });
