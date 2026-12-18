@@ -31,7 +31,7 @@
 
 ### 3.2 バックエンド (AWS Lambda)
 
-`backend/handler.js` の3関数は、入力をそのまま返すスタブである。
+`backend/handler.js` の3関数は未実装であり、入力を反射せず501（`not_implemented`）を返すスタブである。呼ぶ画面は無く、進捗・プレイ履歴は端末内保存で完結する。
 
 - `judgeHanko`: 将来、捺印の合否判定を担う想定。
 - `getStage`: 将来、ステージ情報の取得を担う想定。
