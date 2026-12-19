@@ -1,6 +1,6 @@
 {
   "name": "hanko-master-kentei",
-  "version": "1.21.0",
+  "version": "1.21.1",
   "private": true,
   "workspaces": [
     "frontend",

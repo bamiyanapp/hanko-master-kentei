@@ -1,3 +1,10 @@
+## [1.21.1](https://github.com/bamiyanapp/hanko-master-kentei/compare/v1.21.0...v1.21.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* **frontend:** ランク保存データの負・無限大ポイントと不正なクリア済みidを正規化する ([#490](https://github.com/bamiyanapp/hanko-master-kentei/issues/490)) ([#526](https://github.com/bamiyanapp/hanko-master-kentei/issues/526)) ([b65c8c7](https://github.com/bamiyanapp/hanko-master-kentei/commit/b65c8c73957219bf0fa6f4be1eb9a4d78f5b0d33))
+
 # [1.21.0](https://github.com/bamiyanapp/hanko-master-kentei/compare/v1.20.0...v1.21.0) (2026-12-18)
 
 
