@@ -59,4 +59,29 @@ describe('speech (issue #207)', () => {
     expect(isSpeechEnabled()).toBe(false);
     expect(cancelMock).toHaveBeenCalled();
   });
+
+  it('localStorageが使えない環境では無効扱いにし、保存失敗でも例外を投げない', () => {
+    // プライベートモード等でlocalStorageアクセス自体が例外になる環境を想定する。
+    const getItem = vi
+      .spyOn(Storage.prototype, 'getItem')
+      .mockImplementation(() => {
+        throw new Error('storage unavailable');
+      });
+    const setItem = vi
+      .spyOn(Storage.prototype, 'setItem')
+      .mockImplementation(() => {
+        throw new Error('storage unavailable');
+      });
+    try {
+      expect(isSpeechEnabled()).toBe(false);
+      expect(() => setSpeechEnabled(true)).not.toThrow();
+      // 無効化時は保存に失敗しても再生中の読み上げは止める。
+      cancelMock.mockClear();
+      expect(() => setSpeechEnabled(false)).not.toThrow();
+      expect(cancelMock).toHaveBeenCalledTimes(1);
+    } finally {
+      getItem.mockRestore();
+      setItem.mockRestore();
+    }
+  });
 });
