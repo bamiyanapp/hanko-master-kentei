@@ -14,21 +14,38 @@ type StoredProgress = {
   clearedScenarioIds: string[];
 };
 
-const EMPTY_PROGRESS: StoredProgress = { points: 0, clearedScenarioIds: [] };
+// 共有の初期値オブジェクトをそのまま返すと、呼び出し側が配列を変更したときに
+// 次回の初期状態まで汚れるため、毎回新しいオブジェクトを作る
+const emptyProgress = (): StoredProgress => ({ points: 0, clearedScenarioIds: [] });
+
+function sanitizePoints(value: unknown): number {
+  return typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : 0;
+}
+
+function sanitizeClearedScenarioIds(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return [...new Set(value.filter(
+    (id): id is string => typeof id === 'string' && id.length > 0,
+  ))];
+}
 
 function loadProgress(): StoredProgress {
-  if (typeof window === 'undefined' || !window.localStorage) return EMPTY_PROGRESS;
+  if (typeof window === 'undefined' || !window.localStorage) return emptyProgress();
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return EMPTY_PROGRESS;
-    const parsed = JSON.parse(raw);
+    if (!raw) return emptyProgress();
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return emptyProgress();
+    const stored = parsed as Record<string, unknown>;
+    // 手動編集や旧スキーマで壊れた値（負・無限大のポイント、文字列でない・
+    // 重複したクリア済みid）をそのまま使うと、ランク判定やクリア済み表示がずれる
     return {
-      points: typeof parsed.points === 'number' ? parsed.points : 0,
-      clearedScenarioIds: Array.isArray(parsed.clearedScenarioIds) ? parsed.clearedScenarioIds : [],
+      points: sanitizePoints(stored.points),
+      clearedScenarioIds: sanitizeClearedScenarioIds(stored.clearedScenarioIds),
     };
   } catch {
     // 破損したデータ・プライベートブラウズ等でのアクセス拒否は初期状態として扱う
-    return EMPTY_PROGRESS;
+    return emptyProgress();
   }
 }
 

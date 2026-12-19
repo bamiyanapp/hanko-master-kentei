@@ -105,4 +105,26 @@ describe('rank', () => {
     getMockWindow()?.localStorage.setItem('hanko-master-kentei:progress', 'not-json');
     expect(getProgress()).toEqual({ rankIndex: 0, points: 0, clearedScenarioIds: [] });
   });
+
+  it('負・無限大のポイントと不正なクリア済みidは読み捨てて正規化する', () => {
+    const storage = getMockWindow()?.localStorage;
+    storage?.setItem(
+      'hanko-master-kentei:progress',
+      JSON.stringify({ points: -50, clearedScenarioIds: ['a', 'a', '', 42, null, 'b'] }),
+    );
+    expect(getProgress()).toEqual({ rankIndex: 0, points: 0, clearedScenarioIds: ['a', 'b'] });
+
+    // JSONの 1e999 は Infinity として読み込まれる
+    storage?.setItem('hanko-master-kentei:progress', '{"points":1e999,"clearedScenarioIds":"a"}');
+    expect(getProgress()).toEqual({ rankIndex: 0, points: 0, clearedScenarioIds: [] });
+
+    storage?.setItem('hanko-master-kentei:progress', 'null');
+    expect(getProgress()).toEqual({ rankIndex: 0, points: 0, clearedScenarioIds: [] });
+  });
+
+  it('初期状態の配列を変更しても次回の初期状態に影響しない', () => {
+    const first = getProgress();
+    first.clearedScenarioIds.push('polluted');
+    expect(getProgress().clearedScenarioIds).toEqual([]);
+  });
 });
