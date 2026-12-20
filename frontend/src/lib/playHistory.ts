@@ -16,7 +16,7 @@ export type PlayHistoryEntry = {
 };
 
 const isNonEmptyString = (value: unknown): value is string =>
-  typeof value === 'string' && value.length > 0;
+  typeof value === 'string' && value.trim().length > 0;
 
 function isEntry(value: unknown): value is PlayHistoryEntry {
   if (!value || typeof value !== 'object') return false;
@@ -25,7 +25,9 @@ function isEntry(value: unknown): value is PlayHistoryEntry {
     isNonEmptyString(e.scenarioId) &&
     isNonEmptyString(e.scenarioTitle) &&
     typeof e.overallScore === 'number' &&
-    Number.isFinite(e.overallScore) &&
+    // 総合スコアは0〜100（judgement.ts）。範囲外の保存値は集計を歪めるため読み飛ばす
+    e.overallScore >= 0 &&
+    e.overallScore <= 100 &&
     typeof e.passed === 'boolean' &&
     isNonEmptyString(e.playedAt) &&
     !Number.isNaN(Date.parse(e.playedAt))
@@ -38,7 +40,7 @@ export function getPlayHistory(): PlayHistoryEntry[] {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return [];
     const parsed: unknown = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed.filter(isEntry) : [];
+    return Array.isArray(parsed) ? parsed.filter(isEntry).slice(0, MAX_HISTORY_ENTRIES) : [];
   } catch {
     return [];
   }
