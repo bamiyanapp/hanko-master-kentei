@@ -124,6 +124,25 @@ describe('playHistory (issue #206)', () => {
     });
   });
 
+  it('範囲外スコア・空白だけの名前の履歴は読み飛ばし、上限を超えた分は落とす', () => {
+    const valid = {
+      scenarioId: 'a', scenarioTitle: '案件A', overallScore: 80,
+      passed: true, playedAt: '2026-12-18T00:00:00Z',
+    };
+    const many = Array.from({ length: MAX_HISTORY_ENTRIES + 3 }, (_, i) => ({
+      ...valid, scenarioId: `s${i}`,
+    }));
+    window.localStorage.setItem('hanko-master-kentei:play-history', JSON.stringify([
+      { ...valid, overallScore: 101 },
+      { ...valid, overallScore: -1 },
+      { ...valid, scenarioTitle: '   ' },
+      ...many,
+    ]));
+    const history = getPlayHistory();
+    expect(history).toHaveLength(MAX_HISTORY_ENTRIES);
+    expect(history[0].scenarioId).toBe('s0');
+  });
+
   it('clearPlayHistoryで保存済みの履歴が消える', () => {
     recordPlay({ id: 'a', title: '案件A' }, result(true, 90), new Date('2026-12-18T10:00:00Z'));
     expect(getPlayHistory()).toHaveLength(1);
