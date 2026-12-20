@@ -177,4 +177,16 @@ describe('TiltStampMinigame', () => {
 
     expect(onComplete).toHaveBeenCalledWith({ actual: 15, score: 'excellent' });
   });
+
+  it('掴み直しても現在の傾きから続けて調整でき、0度付近へ戻らない', async () => {
+    const { user, stamp } = setup();
+    await dragHold(user, stamp, 100, 130);
+    await user.pointer({ keys: '[/MouseLeft]' });
+    expect(tiltDeg(stamp)).toBe(15);
+
+    // 別の位置で掴み直して少しだけ動かすと、15度から続く
+    await dragHold(user, stamp, 200, 210);
+    await user.pointer({ keys: '[/MouseLeft]' });
+    expect(tiltDeg(stamp)).toBe(20);
+  });
 });
