@@ -1,3 +1,10 @@
+## [1.21.3](https://github.com/bamiyanapp/hanko-master-kentei/compare/v1.21.2...v1.21.3) (2026-12-20)
+
+
+### Bug Fixes
+
+* **frontend:** お辞儀捺印を掴み直しても現在の傾きから続けて調整できるようにする ([#490](https://github.com/bamiyanapp/hanko-master-kentei/issues/490)) ([#532](https://github.com/bamiyanapp/hanko-master-kentei/issues/532)) ([3ee4116](https://github.com/bamiyanapp/hanko-master-kentei/commit/3ee41161621c05c2942941197be2e7b5950252e7))
+
 ## [1.21.2](https://github.com/bamiyanapp/hanko-master-kentei/compare/v1.21.1...v1.21.2) (2026-12-20)
 
 
