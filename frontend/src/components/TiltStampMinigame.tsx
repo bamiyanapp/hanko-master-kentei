@@ -24,6 +24,10 @@ type TiltStampMinigameProps = {
 export default function TiltStampMinigame({ rule, onComplete }: TiltStampMinigameProps) {
   const [dragging, setDragging] = useState(false);
   const [startX, setStartX] = useState<number | null>(null);
+  // 掴み直したときに現在の傾きから続けて調整できるよう、ドラッグ開始時点の
+  // 傾きも覚える（開始位置からの差分だけで決めると、キーボードで合わせた
+  // 傾きや前回のドラッグ結果が掴み直しで0度付近へ戻ってしまう。#490）
+  const [startTiltDeg, setStartTiltDeg] = useState(0);
   const [tiltDeg, setTiltDeg] = useState(0);
   const [result, setResult] = useState<TiltStampResult | null>(null);
 
@@ -31,11 +35,12 @@ export default function TiltStampMinigame({ rule, onComplete }: TiltStampMinigam
     if (result) return;
     setDragging(true);
     setStartX(clientX);
+    setStartTiltDeg(tiltDeg);
   };
 
   const handleDragMove = (clientX: number) => {
     if (!dragging || startX === null) return;
-    const rawDeg = (clientX - startX) * DEG_PER_PIXEL;
+    const rawDeg = startTiltDeg + (clientX - startX) * DEG_PER_PIXEL;
     setTiltDeg(Math.max(-MAX_TILT_DEG, Math.min(MAX_TILT_DEG, rawDeg)));
   };
 
