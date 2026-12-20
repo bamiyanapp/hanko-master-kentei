@@ -1,3 +1,10 @@
+## [1.21.2](https://github.com/bamiyanapp/hanko-master-kentei/compare/v1.21.1...v1.21.2) (2026-12-20)
+
+
+### Bug Fixes
+
+* **frontend:** 範囲外スコアや空白だけの名前のプレイ履歴を読み飛ばし上限件数で切る ([#206](https://github.com/bamiyanapp/hanko-master-kentei/issues/206)) ([#530](https://github.com/bamiyanapp/hanko-master-kentei/issues/530)) ([2929e3d](https://github.com/bamiyanapp/hanko-master-kentei/commit/2929e3dd79026eea962b47944775955f511bdc5b))
+
 ## [1.21.1](https://github.com/bamiyanapp/hanko-master-kentei/compare/v1.21.0...v1.21.1) (2026-12-19)
 
 
