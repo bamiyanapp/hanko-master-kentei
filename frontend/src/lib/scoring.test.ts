@@ -28,6 +28,13 @@ describe('scoreByTargetTolerance', () => {
     expect(scoreByTargetTolerance(rule, 0)).toBe('fail');
   });
 
+  it('有限でない値や負の許容誤差ではexcellentにせずfailにする', () => {
+    expect(scoreByTargetTolerance({ ...rule, tolerance: Number.POSITIVE_INFINITY }, 0)).toBe('fail');
+    expect(scoreByTargetTolerance({ ...rule, tolerance: -1 }, 90)).toBe('fail');
+    expect(scoreByTargetTolerance({ ...rule, target: Number.NaN }, 90)).toBe('fail');
+    expect(scoreByTargetTolerance(rule, Number.NaN)).toBe('fail');
+  });
+
   it('target・toleranceが未定義のルールは常にfail', () => {
     const customRule: Rule = { id: 'r2', description: 'custom', type: 'custom', difficulty: 5 };
     expect(scoreByTargetTolerance(customRule, 0)).toBe('fail');

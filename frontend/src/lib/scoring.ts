@@ -6,7 +6,18 @@ import type { Rule } from '@/types/scenario';
 export type MinigameScore = 'excellent' | 'good' | 'fail';
 
 export function scoreByTargetTolerance(rule: Rule, actual: number): MinigameScore {
-  if (rule.target === undefined || rule.tolerance === undefined) return 'fail';
+  // 無限大の許容誤差で常にexcellentになったり、NaNで判定が不定に
+  // なったりしないよう、有限でない値と負の許容誤差はfailに倒す。
+  if (
+    rule.target === undefined ||
+    rule.tolerance === undefined ||
+    !Number.isFinite(rule.target) ||
+    !Number.isFinite(rule.tolerance) ||
+    rule.tolerance < 0 ||
+    !Number.isFinite(actual)
+  ) {
+    return 'fail';
+  }
   const diff = Math.abs(actual - rule.target);
   if (diff <= rule.tolerance / 2) return 'excellent';
   if (diff <= rule.tolerance) return 'good';
