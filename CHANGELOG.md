@@ -1,3 +1,10 @@
+## [1.21.4](https://github.com/bamiyanapp/hanko-master-kentei/compare/v1.21.3...v1.21.4) (2026-12-23)
+
+
+### Bug Fixes
+
+* **frontend:** 許容誤差が無限大や負数のルールで常にexcellentにならないようにする ([#537](https://github.com/bamiyanapp/hanko-master-kentei/issues/537)) ([4722013](https://github.com/bamiyanapp/hanko-master-kentei/commit/4722013b85123094f3c4e6beec26e3d917551e1f)), closes [#490](https://github.com/bamiyanapp/hanko-master-kentei/issues/490)
+
 ## [1.21.3](https://github.com/bamiyanapp/hanko-master-kentei/compare/v1.21.2...v1.21.3) (2026-12-20)
 
 
