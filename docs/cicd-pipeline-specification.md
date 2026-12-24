@@ -34,3 +34,5 @@ frontend・backendのデプロイジョブは `needs: release` でその後に�
 |---|---|
 | `AWS_ACCESS_KEY_ID` | backendデプロイ（`osls deploy`）・seed投入（`seed.js`）で使用するAWS認証情報 |
 | `AWS_SECRET_ACCESS_KEY` | 同上 |
+
+長期アクセスキーは、OIDCの一時クレデンシャルへ切り替える予定である（issue #442）。手順と現在の状態は、[aws-oidc-setup.md](aws-oidc-setup.md)を参照する。
