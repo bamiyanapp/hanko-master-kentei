@@ -89,6 +89,17 @@ describe('judge', () => {
     expect(judge(results).passed).toBe(false);
   });
 
+  it('未知のscoreが混ざってもNaNにならずfailとして扱う', () => {
+    const results = [
+      { rule: makeRule('angle'), score: 'excellent' },
+      { rule: makeRule('position'), score: 'unknown-score' },
+    ] as unknown as RuleResult[];
+    const result = judge(results);
+    expect(result.overallScore).toBe(65); // (100+30)/2
+    expect(result.metricScores.精密性).toBe(30);
+    expect(Number.isNaN(result.overallScore)).toBe(false);
+  });
+
   it('commentGeneratorを差し替えられる（Phase 2のAI生成への差し替えポイント）', () => {
     const customGenerator = vi.fn().mockReturnValue('AIが生成したコメント');
     const results: RuleResult[] = [{ rule: makeRule('angle'), score: 'excellent' }];

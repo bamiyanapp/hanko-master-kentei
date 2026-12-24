@@ -79,10 +79,14 @@ export function judge(
     精密性: [],
   };
 
+  // 保存データの破損などで未知のscoreが混ざると、点数がundefinedになり
+  // 総合・指標がNaNになる。未知のscoreはfailとして扱う。
+  const pointsOf = (score: MinigameScore): number => SCORE_POINTS[score] ?? SCORE_POINTS.fail;
+
   for (const { rule, score } of results) {
     const metric = METRIC_BY_RULE_TYPE[rule.type];
     if (metric) {
-      metricPoints[metric].push(SCORE_POINTS[score]);
+      metricPoints[metric].push(pointsOf(score));
     }
   }
 
@@ -94,7 +98,7 @@ export function judge(
   ) as MetricScores;
 
   const overallScore =
-    results.length > 0 ? average(results.map(({ score }) => SCORE_POINTS[score])) : 0;
+    results.length > 0 ? average(results.map(({ score }) => pointsOf(score))) : 0;
 
   return {
     overallScore,
