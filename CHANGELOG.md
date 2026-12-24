@@ -1,3 +1,10 @@
+## [1.21.5](https://github.com/bamiyanapp/hanko-master-kentei/compare/v1.21.4...v1.21.5) (2026-12-24)
+
+
+### Bug Fixes
+
+* **frontend:** 未知のscoreが混ざっても判定がNaNにならずfailとして扱う ([#490](https://github.com/bamiyanapp/hanko-master-kentei/issues/490)) ([#539](https://github.com/bamiyanapp/hanko-master-kentei/issues/539)) ([3bababe](https://github.com/bamiyanapp/hanko-master-kentei/commit/3bababe949ce04c16dcfb35d8264e554afef552e))
+
 ## [1.21.4](https://github.com/bamiyanapp/hanko-master-kentei/compare/v1.21.3...v1.21.4) (2026-12-23)
 
 
