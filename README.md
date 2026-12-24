@@ -158,6 +158,7 @@ Backend
 * [要件定義](docs/requirements.md)
 * [データベース設計](docs/db_design.md)
 * [CI/CDパイプライン仕様](docs/cicd-pipeline-specification.md)
+* [AWSのデプロイ認証をOIDCへ切り替える手順](docs/aws-oidc-setup.md)
 * [セキュリティポリシー](SECURITY.md)
 
 ---

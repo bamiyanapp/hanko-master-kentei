@@ -1,0 +1,90 @@
+diff --git a/.github/workflows/cd.yml b/.github/workflows/cd.yml
+index 8fcf6b3..b26808f 100644
+--- a/.github/workflows/cd.yml
++++ b/.github/workflows/cd.yml
+@@ -56,6 +56,9 @@ jobs:
+   deploy-backend:
+     needs: release
+     runs-on: ubuntu-latest
++    permissions:
++      contents: read
++      id-token: write
+     steps:
+       - name: Checkout
+         uses: actions/checkout@v7
+@@ -68,11 +71,12 @@ jobs:
+           node-version: "24"
+           deploy-command: npx osls deploy
+           workspaces: true
+-          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+-          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
++          # 変数AWS_DEPLOY_ROLE_ARNがあれば、OIDCで認証する。無ければ、従来の長期キーを使う（issue #442）
++          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
++          aws-region: ap-northeast-1
++          aws-access-key-id: ${{ vars.AWS_DEPLOY_ROLE_ARN == '' && secrets.AWS_ACCESS_KEY_ID || '' }}
++          aws-secret-access-key: ${{ vars.AWS_DEPLOY_ROLE_ARN == '' && secrets.AWS_SECRET_ACCESS_KEY || '' }}
++      # seed.jsは、まだAWSへ接続しない。OIDCの一時クレデンシャルは、前のstepからjobの環境変数で引き継ぐ
+       - name: 🌱 Seed Database
+         working-directory: backend
+         run: node seed.js
+-        env:
+-          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+-          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+diff --git a/.github/workflows/setup-aws-oidc.yml b/.github/workflows/setup-aws-oidc.yml
+new file mode 100644
+index 0000000..061b9a1
+--- /dev/null
++++ b/.github/workflows/setup-aws-oidc.yml
+@@ -0,0 +1,52 @@
++# OIDCプロバイダーとデプロイ用のIAMロールを、AWSに作る（issue #442）。
++# 手順は docs/aws-oidc-setup.md を参照する。長期アクセスキーを使うのは、この準備だけである。
++# 何度実行してもよい。既にあるOIDCプロバイダーは、変更しない。
++name: Setup AWS OIDC
++
++on:
++  workflow_dispatch:
++
++permissions:
++  contents: read
++
++jobs:
++  setup:
++    if: github.ref == 'refs/heads/main'
++    runs-on: ubuntu-latest
++    env:
++      AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
++      AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
++      AWS_REGION: ap-northeast-1
++      STACK_NAME: hanko-master-kentei-github-oidc
++    steps:
++      - name: Checkout
++        uses: actions/checkout@v7
++      - name: 🔑 OIDCプロバイダーが無ければ作る
++        run: |
++          providers=$(aws iam list-open-id-connect-providers --query 'OpenIDConnectProviderList[].Arn' --output text)
++          if [[ "$providers" == *"oidc-provider/token.actions.githubusercontent.com"* ]]; then
++            echo "OIDCプロバイダーは、既にあります。変更しません。"
++          else
++            aws iam create-open-id-connect-provider \
++              --url https://token.actions.githubusercontent.com \
++              --client-id-list sts.amazonaws.com
++          fi
++      - name: 🛠️ デプロイ用のIAMロールを作る
++        run: |
++          aws cloudformation deploy \
++            --stack-name "$STACK_NAME" \
++            --template-file infra/github-oidc-deploy-role.yml \
++            --capabilities CAPABILITY_NAMED_IAM \
++            --no-fail-on-empty-changeset
++      - name: 📋 登録する値を表示する
++        run: |
++          role_arn=$(aws cloudformation describe-stacks \
++            --stack-name "$STACK_NAME" \
++            --query "Stacks[0].Outputs[?OutputKey=='DeployRoleArn'].OutputValue" \
++            --output text)
++          {
++            echo "### リポジトリの変数に登録する値"
++            echo ""
++            echo "- Name: \`AWS_DEPLOY_ROLE_ARN\`"
++            echo "- Value: \`${role_arn}\`"
++          } >> "$GITHUB_STEP_SUMMARY"
