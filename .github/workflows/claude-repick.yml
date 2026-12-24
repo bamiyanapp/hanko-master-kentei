@@ -1,0 +1,16 @@
+# 上限（同時1件・1日の件数）で待機したイシューを、毎時、1件ずつ拾い直す（issue #543）。
+# 日本時間の9時台〜21時台に、毎時17分に動く。
+name: Claude Repick
+on:
+  schedule:
+    - cron: "17 0-12 * * *"
+  workflow_dispatch:
+
+permissions:
+  issues: read
+
+jobs:
+  repick:
+    uses: bamiyanapp/dev-standards/.github/workflows/reusable-claude-repick.yml@v2.251.0
+    secrets:
+      BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
