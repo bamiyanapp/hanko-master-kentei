@@ -1,3 +1,10 @@
+# [1.22.0](https://github.com/bamiyanapp/hanko-master-kentei/compare/v1.21.5...v1.22.0) (2026-12-24)
+
+
+### Features
+
+* **ci:** dev-standardsの自動着手を取り込む ([#544](https://github.com/bamiyanapp/hanko-master-kentei/issues/544)) ([0c3dbba](https://github.com/bamiyanapp/hanko-master-kentei/commit/0c3dbba9f0daf5f073402d540f149322c929e006))
+
 ## [1.21.5](https://github.com/bamiyanapp/hanko-master-kentei/compare/v1.21.4...v1.21.5) (2026-12-24)
 
 
