@@ -174,6 +174,7 @@ Backend
 * [データベース設計](docs/db_design.md)
 * [CI/CDパイプライン仕様](docs/cicd-pipeline-specification.md)
 * [AWSのデプロイ認証をOIDCへ切り替える手順](docs/aws-oidc-setup.md)
+* [自動着手の動作確認](docs/auto-pickup-verification.md)
 * [セキュリティポリシー](SECURITY.md)
 
 ---

@@ -1,7 +1,7 @@
 # AWSのデプロイ認証をOIDCへ切り替える手順
 
 backendのデプロイを、長期アクセスキーからOIDCの一時クレデンシャルへ切り替える手順である（issue #442）。
-考え方は、dev-standardsの[aws-oidc-deploy-pattern.md](../dev-standards/docs/aws-oidc-deploy-pattern.md)を参照する。
+考え方は、dev-standardsの[aws-oidc-deploy-pattern.md](../dev-standards/docs/infra-auth/aws-oidc-deploy-pattern.md)を参照する。
 操作は、すべてスマートフォンのブラウザ（GitHubの画面）でできる。
 
 ## 現在の状態
