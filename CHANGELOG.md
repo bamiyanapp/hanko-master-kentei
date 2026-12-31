@@ -1,3 +1,10 @@
+## [1.22.1](https://github.com/bamiyanapp/hanko-master-kentei/compare/v1.22.0...v1.22.1) (2026-12-31)
+
+
+### Bug Fixes
+
+* **deps:** update dependency @fontsource/m-plus-rounded-1c to v6 ([320bd38](https://github.com/bamiyanapp/hanko-master-kentei/commit/320bd38dde81c010c4d8766efb298bd3ed3bcff5))
+
 # [1.22.0](https://github.com/bamiyanapp/hanko-master-kentei/compare/v1.21.5...v1.22.0) (2026-12-24)
 
 
