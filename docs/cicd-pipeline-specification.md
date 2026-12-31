@@ -1,7 +1,7 @@
 # CI/CD Pipeline Specification（hanko-master-kentei固有）
 
 共通のCI/CDパイプライン仕様は
-[dev-standards/docs/cicd-pipeline-specification.md](../dev-standards/docs/cicd-pipeline-specification.md) を参照する。
+[dev-standards/docs/ci-cd/cicd-security/cicd-pipeline-specification/README.md](../dev-standards/docs/ci-cd/cicd-security/cicd-pipeline-specification/README.md) を参照する。
 Architecture・`reusable-ci.yml` / `reusable-cd.yml` の実行内容・リリース運用等が対象である。
 
 本ドキュメントには、共通ドキュメントに書かれていない本リポジトリ固有のデプロイ内容のみを記載する。
