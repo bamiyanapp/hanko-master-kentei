@@ -25,7 +25,7 @@
 - 捺印ミニゲーム：回転・飛び回る印鑑・長押し・位置合わせ・お辞儀の5種。
 - 判定：`frontend/src/lib/judgement.ts` がルールごとに採点する。
 - 昇格：`frontend/src/lib/rank.ts` が実績ポイントからランクを決める。
-- プレイ履歴：`frontend/src/lib/playHistory.ts` が端末内へ記録し、案件ごとの自己ベストと全案件のハイスコア上位を集計する（issue #206）。オンラインランキングは未実装である。
+- プレイ履歴：`frontend/src/lib/playHistory.ts` が端末内へ記録し、案件ごとの自己ベストと全案件のハイスコア上位を集計する（issue #206）。オンラインランキングは未実装である（設計は [online-ranking.md](online-ranking.md)）。
 - 音声実況：`frontend/src/lib/speech.ts` がブラウザ標準の音声合成で判定コメントを読み上げる（issue #207）。
 - エンディング：最高ランク到達後に電子承認システム導入を告げる。
 
