@@ -172,6 +172,7 @@ Backend
 
 * [要件定義](docs/requirements.md)
 * [データベース設計](docs/db_design.md)
+* [AIマナー講師の設計](docs/ai-manner-instructor.md)
 * [CI/CDパイプライン仕様](docs/cicd-pipeline-specification.md)
 * [AWSのデプロイ認証をOIDCへ切り替える手順](docs/aws-oidc-setup.md)
 * [自動着手の動作確認](docs/auto-pickup-verification.md)
