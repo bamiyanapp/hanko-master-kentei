@@ -14,7 +14,7 @@
 - **Backend**: AWS Lambda, API Gateway（スタブのみ。未接続）
 - **Database**: なし（進捗は `localStorage`）。DynamoDBは将来案
 - **Infrastructure**: OSLS（Serverless Framework互換のOSSフォーク）
-- **AI Integration**: 未実装（Phase 2/3、issue #203〜#209）
+- **AI Integration**: 未実装（Phase 2/3、issue #203〜#209）。AIマナー講師の設計は [ai-manner-instructor.md](ai-manner-instructor.md) にある
 
 ## 3. コンポーネント構成
 

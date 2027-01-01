@@ -26,7 +26,7 @@
 
 ### 3.3 フィードバック
 - 差し戻しメッセージ（理由の提示）
-- AIによる講評生成（将来機能：OpenAI/Gemini API活用）
+- AIによる講評生成（将来機能：Amazon Bedrock活用。[設計](ai-manner-instructor.md)）
 
 ## 4. 非機能要件
 - 直感的なUI/UX（ゲーミフィケーション要素）
