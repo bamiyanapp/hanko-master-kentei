@@ -5,6 +5,9 @@
 > 本書は、オンラインランキング・プレイ履歴（issue #206）で
 > DynamoDBを導入する場合の将来案である。
 > `backend/serverless.yml` にもテーブル定義はまだ無い。
+>
+> issue #206 のテーブル設計は [online-ranking.md](online-ranking.md) を正とする。
+> 下記の `Users`・`Scores` は、同書の `players`・`plays` に置き換える。
 
 ## 1. テーブル設計
 
