@@ -11,6 +11,24 @@ Architecture・`reusable-ci.yml` / `reusable-cd.yml` の実行内容・リリー
 `dev-standards` の `reusable-ci.yml` を呼び出す（`node_version: "24"` / `workspaces: true`）。
 semantic-release によるバージョン管理・リリースは `cd.yml` 側で担うため、非推奨input `enable_release`（reusable-cd.ymlへ移動済み）は指定しない。
 
+## 定期スキャン
+
+dev-standardsの定期スキャンを、`.github/workflows/periodic-scans.yml`で動かす（issue #442）。
+**このworkflowは、まだ無い。** [`442.patch`](../.github/pending-workflow-patches/442.patch)の適用後に、動き始める。
+適用の手順は、[aws-oidc-setup.md](aws-oidc-setup.md)の手順1である。OIDCの切り替えを待たずに、スキャンは動く。
+
+| スキャン | 実行（日本時間） |
+|---|---|
+| 依存パッケージの脆弱性 | 毎日 6:23 |
+| 依存パッケージの非推奨 | 月曜 6:53 |
+| シークレット（全履歴） | 月曜 6:53 |
+| Lambdaランタイムのサポート終了 | 月曜 6:53 |
+
+- 検知した内容は、スキャンごとのイシューにまとまる
+- すぐに動かすときは、GitHubの「Actions」→「Periodic Scans」→「Run workflow」を使う
+- 脆弱性スキャンは、対応時間の記録（`docs/generated/`）を、`main`へ自動で反映する。直接pushできないときは、PRを作ってマージする
+- ランタイムのバージョン遅延スキャンは、導入しない。理由は、[`periodic-scans-opt-out.json`](../.github/periodic-scans-opt-out.json)にある
+
 ## CD（`.github/workflows/cd.yml`）
 
 `main` ブランチへのpushをトリガーとする独自ワークフローを持つ。

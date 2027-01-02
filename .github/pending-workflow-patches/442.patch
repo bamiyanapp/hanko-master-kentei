@@ -1,5 +1,5 @@
 diff --git a/.github/workflows/cd.yml b/.github/workflows/cd.yml
-index 8fcf6b3..b26808f 100644
+index 9c4dd31..7a64dd0 100644
 --- a/.github/workflows/cd.yml
 +++ b/.github/workflows/cd.yml
 @@ -56,6 +56,9 @@ jobs:
@@ -30,6 +30,65 @@ index 8fcf6b3..b26808f 100644
 -        env:
 -          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
 -          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+diff --git a/.github/workflows/periodic-scans.yml b/.github/workflows/periodic-scans.yml
+new file mode 100644
+index 0000000..c3636ce
+--- /dev/null
++++ b/.github/workflows/periodic-scans.yml
+@@ -0,0 +1,53 @@
++# dev-standardsの定期スキャンを、定期実行する（issue #442）。
++# PRが出ない間も、脆弱性・非推奨・過去のシークレット・ランタイムの期限を検知する。
++# 検知した内容は、スキャンごとのイシューにまとまる。
++# 仕組み: dev-standardsの docs/ci-cd/cicd-security/dependency-risk-judgment-periodic-scans/README.md
++name: Periodic Scans
++
++on:
++  schedule:
++    # UTC。毎日 06:23（日本時間）
++    - cron: "23 21 * * *"
++    # UTC。日本時間の月曜 06:53
++    - cron: "53 21 * * 0"
++  # 手動実行では、4つすべてを実行する
++  workflow_dispatch:
++
++permissions:
++  contents: read
++
++jobs:
++  dependency-full-scan:
++    name: 依存フル脆弱性スキャン
++    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '23 21 * * *'
++    permissions:
++      contents: write
++      issues: write
++      pull-requests: write
++    uses: bamiyanapp/dev-standards/.github/workflows/reusable-dependency-full-scan.yml@v2.312.2
++    secrets:
++      BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
++
++  dependency-deprecation-scan:
++    name: 依存deprecatedスキャン
++    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '53 21 * * 0'
++    permissions:
++      contents: read
++      issues: write
++    uses: bamiyanapp/dev-standards/.github/workflows/reusable-dependency-deprecation-scan.yml@v2.312.2
++
++  secret-full-scan:
++    name: シークレット遡及スキャン
++    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '53 21 * * 0'
++    permissions:
++      contents: read
++      issues: write
++    uses: bamiyanapp/dev-standards/.github/workflows/reusable-secret-full-scan.yml@v2.312.2
++
++  lambda-runtime-eol-scan:
++    name: Lambdaランタイムのサポート終了スキャン
++    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '53 21 * * 0'
++    permissions:
++      contents: read
++      issues: write
++    uses: bamiyanapp/dev-standards/.github/workflows/reusable-lambda-runtime-eol-scan.yml@v2.312.2
 diff --git a/.github/workflows/setup-aws-oidc.yml b/.github/workflows/setup-aws-oidc.yml
 new file mode 100644
 index 0000000..061b9a1
