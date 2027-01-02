@@ -7,8 +7,7 @@ backendのデプロイを、長期アクセスキーからOIDCの一時クレデ
 ## 現在の状態
 
 - IAMロールの定義は、[`infra/github-oidc-deploy-role.yml`](../infra/github-oidc-deploy-role.yml)にある。AWSには、まだ作っていない
-- workflowの変更は、[`.github/pending-workflow-patches/442.patch`](../.github/pending-workflow-patches/442.patch)にある。まだ適用していない
-- 同じパッチに、[定期スキャン](cicd-pipeline-specification.md#定期スキャン)のworkflowも入っている。適用は、1回でよい
+- workflowの変更（`cd.yml`・`setup-aws-oidc.yml`）と、[定期スキャン](cicd-pipeline-specification.md#定期スキャン)のworkflowは、適用済みである
 - 手順3で変数を登録するまで、デプロイは、従来の長期キーで動く
 
 ## 必要な値
@@ -25,9 +24,7 @@ backendのデプロイを、長期アクセスキーからOIDCの一時クレデ
 
 ## 手順
 
-1. パッチを適用したPRを作り、マージする。PRの作成は、Claude Code（Web版・アプリ）のセッションへ依頼する（「#442のパッチを適用するPRを作って」）。イシューの`@claude`と自動着手は、workflowを変更できない
-   - 同じPRで、パッチのファイルを削除し、この文書と[CI/CDの仕様](cicd-pipeline-specification.md#定期スキャン)の状態を更新する
-   - パッチ内のdev-standardsの版は、その時点の`ci.yml`の版にそろえる。そろっていないと、CIが失敗する
+1. workflowの変更は、適用済みである（手順は不要）
 2. GitHubの「Actions」で「Setup AWS OIDC」を開き、「Run workflow」を押す。成功したら、実行結果のSummaryに出る値をコピーする
 3. GitHubの「Settings」→「Secrets and variables」→「Actions」→「Variables」で、`AWS_DEPLOY_ROLE_ARN`を登録する
 4. 次に`main`へマージされたときのCDで、`deploy-backend`の成功を確かめる。「OIDCでAWSの一時クレデンシャルを取得する」が実行されていれば、OIDCで動いている

@@ -14,8 +14,7 @@ semantic-release によるバージョン管理・リリースは `cd.yml` 側�
 ## 定期スキャン
 
 dev-standardsの定期スキャンを、`.github/workflows/periodic-scans.yml`で動かす（issue #442）。
-**このworkflowは、まだ無い。** [`442.patch`](../.github/pending-workflow-patches/442.patch)の適用後に、動き始める。
-適用の手順は、[aws-oidc-setup.md](aws-oidc-setup.md)の手順1である。OIDCの切り替えを待たずに、スキャンは動く。
+このworkflowは適用済みである（issue #442）。OIDCの切り替えを待たずに、スキャンは動く。
 
 | スキャン | 実行（日本時間） |
 |---|---|

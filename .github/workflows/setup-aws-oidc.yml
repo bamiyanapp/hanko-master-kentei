@@ -1,0 +1,52 @@
+# OIDCプロバイダーとデプロイ用のIAMロールを、AWSに作る（issue #442）。
+# 手順は docs/aws-oidc-setup.md を参照する。長期アクセスキーを使うのは、この準備だけである。
+# 何度実行してもよい。既にあるOIDCプロバイダーは、変更しない。
+name: Setup AWS OIDC
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  setup:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      AWS_REGION: ap-northeast-1
+      STACK_NAME: hanko-master-kentei-github-oidc
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: 🔑 OIDCプロバイダーが無ければ作る
+        run: |
+          providers=$(aws iam list-open-id-connect-providers --query 'OpenIDConnectProviderList[].Arn' --output text)
+          if [[ "$providers" == *"oidc-provider/token.actions.githubusercontent.com"* ]]; then
+            echo "OIDCプロバイダーは、既にあります。変更しません。"
+          else
+            aws iam create-open-id-connect-provider \
+              --url https://token.actions.githubusercontent.com \
+              --client-id-list sts.amazonaws.com
+          fi
+      - name: 🛠️ デプロイ用のIAMロールを作る
+        run: |
+          aws cloudformation deploy \
+            --stack-name "$STACK_NAME" \
+            --template-file infra/github-oidc-deploy-role.yml \
+            --capabilities CAPABILITY_NAMED_IAM \
+            --no-fail-on-empty-changeset
+      - name: 📋 登録する値を表示する
+        run: |
+          role_arn=$(aws cloudformation describe-stacks \
+            --stack-name "$STACK_NAME" \
+            --query "Stacks[0].Outputs[?OutputKey=='DeployRoleArn'].OutputValue" \
+            --output text)
+          {
+            echo "### リポジトリの変数に登録する値"
+            echo ""
+            echo "- Name: \`AWS_DEPLOY_ROLE_ARN\`"
+            echo "- Value: \`${role_arn}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
